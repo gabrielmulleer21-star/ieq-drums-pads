@@ -20,11 +20,15 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 public class MainActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 1001;
+    private static final int BACKUP_SAVE_REQUEST = 1002;
     private static final String ASSET_BASE = "https://appassets.androidplatform.net/assets/";
     private ValueCallback<Uri[]> filePathCallback;
+    private String pendingBackupJson = null;
 
     public class AndroidMediaBridge {
         @JavascriptInterface
@@ -35,6 +39,16 @@ public class MainActivity extends Activity {
                 result.put("pads", scanCategory("www/MIDIA/PADS"));
             } catch (Exception ignored) {}
             return result.toString();
+        }
+
+        @JavascriptInterface
+        public void saveBackupFile(String filename, String jsonContent) {
+            pendingBackupJson = jsonContent;
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/json");
+            intent.putExtra(Intent.EXTRA_TITLE, filename);
+            startActivityForResult(intent, BACKUP_SAVE_REQUEST);
         }
 
         private JSONArray scanCategory(String basePath) {
@@ -123,9 +137,9 @@ public class MainActivity extends Activity {
                 filePathCallback = callback;
                 Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
                 intent.addCategory(Intent.CATEGORY_OPENABLE);
-                intent.setType("audio/*");
+                intent.setType("*/*");
                 intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
-                startActivityForResult(Intent.createChooser(intent, "Selecionar Áudios"), FILE_CHOOSER_REQUEST);
+                startActivityForResult(Intent.createChooser(intent, "Selecionar Arquivos"), FILE_CHOOSER_REQUEST);
                 return true;
             }
         });
@@ -150,6 +164,15 @@ public class MainActivity extends Activity {
             }
             filePathCallback.onReceiveValue(results);
             filePathCallback = null;
+        } else if (requestCode == BACKUP_SAVE_REQUEST) {
+            if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingBackupJson != null) {
+                try (OutputStream os = getContentResolver().openOutputStream(data.getData())) {
+                    if (os != null) {
+                        os.write(pendingBackupJson.getBytes(StandardCharsets.UTF_8));
+                    }
+                } catch (Exception ignored) {}
+            }
+            pendingBackupJson = null;
         }
         super.onActivityResult(requestCode, resultCode, data);
     }

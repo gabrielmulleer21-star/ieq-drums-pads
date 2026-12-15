@@ -42,6 +42,78 @@
       overflow: hidden;
     }
 
+    /* PREMIUM SPLASH SCREEN */
+    .splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(56, 232, 245, 0.16), transparent 60%),
+        #040609;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+    .splash-screen.hide {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .splash-logo-wrap {
+      width: 78px;
+      height: 78px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, #141a24, #090c12);
+      border: 2px solid rgba(56, 232, 245, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 36px rgba(56, 232, 245, 0.35);
+      animation: splashPop 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes splashPop {
+      0% { transform: scale(0.78); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .splash-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      background: linear-gradient(180deg, #ffffff 0%, #38e8f5 90%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .splash-sub {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: #94a3b8;
+      text-transform: uppercase;
+      margin-top: -8px;
+    }
+    .splash-bar {
+      width: 170px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .splash-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38e8f5, #a3e635);
+      border-radius: 999px;
+      animation: splashLoad 0.85s ease forwards;
+    }
+    @keyframes splashLoad {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+
     /* Brushed dark anodized hardware stage background */
     .stage-bg {
       position: fixed;
@@ -256,6 +328,33 @@
       box-shadow: 0 0 8px var(--red);
     }
 
+    .loop-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: rgba(17, 22, 32, 0.9);
+      border: 2.5px solid rgba(148, 163, 184, 0.45);
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .loop-btn.recording {
+      border-color: var(--red);
+      color: var(--red);
+      background: rgba(239, 68, 68, 0.18);
+      box-shadow: 0 0 16px var(--red-glow);
+      animation: padPulse 0.9s ease-in-out infinite;
+    }
+    .loop-btn.playing {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: rgba(163, 230, 53, 0.18);
+      box-shadow: 0 0 16px var(--lime-glow);
+    }
+
     .stop-btn:active, .stop-btn.flash {
       transform: scale(0.9);
       background: rgba(239, 68, 68, 0.45);
@@ -415,6 +514,43 @@
     .pad-btn[data-accent="warm"] { border-color: rgba(251, 146, 60, 0.85); }
     .pad-btn[data-accent="warm"]::before { background: rgba(251, 146, 60, 0.6); box-shadow: 0 0 8px rgba(251, 146, 60, 0.5); }
     .pad-btn[data-accent="violet"] { border-color: rgba(167, 139, 250, 0.85); }
+    .pad-btn[style*="--pad-color"] {
+      border-color: var(--pad-color);
+    }
+    .pad-btn[style*="--pad-color"]::before {
+      background: var(--pad-color);
+      box-shadow: 0 0 8px var(--pad-color);
+    }
+    .color-palette {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .color-swatch {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.22);
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.1s ease;
+    }
+    .color-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.18);
+      box-shadow: 0 0 10px rgba(255,255,255,0.65);
+    }
+    .color-picker-native {
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+    }
+
     .pad-btn[data-accent="violet"]::before { background: rgba(167, 139, 250, 0.6); box-shadow: 0 0 8px rgba(167, 139, 250, 0.5); }
 
     /* METRONOME CONSOLE */
@@ -431,12 +567,14 @@
     .metro-card {
       background: linear-gradient(165deg, #141a24 0%, #090d13 100%);
       border: 1.5px solid rgba(56, 232, 245, 0.35);
-      border-radius: 16px;
-      padding: 14px;
+      border-radius: 14px;
+      padding: 10px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
+      min-height: 0;
+      overflow-y: auto;
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
@@ -450,13 +588,25 @@
     }
 
     .metro-led {
-      width: 24px;
-      height: 24px;
+      width: 30px;
+      height: 30px;
       border-radius: 50%;
       background: #0b0f17;
-      border: 2px solid rgba(148, 163, 184, 0.3);
+      border: 2px solid rgba(148, 163, 184, 0.35);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
       transition: transform 0.06s ease, background 0.06s ease, box-shadow 0.06s ease;
     }
+    .metro-led[data-level="3"] { border-color: var(--lime); color: var(--lime); }
+    .metro-led[data-level="2"] { border-color: var(--cyan); color: var(--cyan); }
+    .metro-led[data-level="1"] { border-color: rgba(56, 232, 245, 0.4); color: rgba(56, 232, 245, 0.55); }
+    .metro-led[data-level="0"] { border-color: rgba(239, 68, 68, 0.45); color: rgba(239, 68, 68, 0.7); opacity: 0.55; }
 
     .metro-led.accent-on {
       background: var(--lime);
@@ -1114,6 +1264,24 @@
   </style>
 </head>
 <body>
+  <div class="splash-screen" id="splashScreen">
+    <div class="splash-logo-wrap">
+      <svg width="48" height="48" viewBox="0 0 64 64" fill="none">
+        <rect x="4" y="4" width="25" height="25" rx="4" fill="#180c10" stroke="#ef4444" stroke-width="2.4"/>
+        <path d="M16.5 9V24M11.5 14H21.5" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+        <rect x="35" y="4" width="25" height="25" rx="4" fill="#181508" stroke="#facc15" stroke-width="2.4"/>
+        <path d="M41 20C43 14 48 12 54 11C52 15 51 18 48 21C45 22 42 22 41 20Z" fill="#facc15"/>
+        <rect x="4" y="35" width="25" height="25" rx="4" fill="#091522" stroke="#38bdf8" stroke-width="2.4"/>
+        <path d="M11 41H22L20 48C19 50 14 50 13 48L11 41ZM16.5 49V55M13 55H20" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="35" y="35" width="25" height="25" rx="4" fill="#150d22" stroke="#a855f7" stroke-width="2.4"/>
+        <path d="M40 53L42 43L47.5 48L53 43L55 53H40Z" stroke="#a855f7" stroke-width="2.3" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="splash-title">IEQ DRUMS &amp; PADS</div>
+    <div class="splash-sub">PRO STAGE EDITION</div>
+    <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+  </div>
+
   <div class="stage-bg"></div>
 
   <div class="app-shell">
@@ -1167,6 +1335,15 @@
       <aside class="left-bar">
         <button class="stop-btn" id="stopAllBtn" title="STOP GERAL (Para Drums e Pads)" aria-label="Parar todos os sons">
           <div class="stop-btn-inner"></div>
+        </button>
+
+        <button class="loop-btn" id="loopBtn" title="Looper de Drums (Gravar / Repetir no tempo exato)" aria-label="Looper de Drums">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
         </button>
 
         <div class="banks-stack" role="group" aria-label="Bancos de Dados">
@@ -1254,7 +1431,11 @@
                 <input type="text" id="editPadName" maxlength="24" placeholder="Ex: CLAP" />
               </div>
               <div class="field">
-                <label for="editSoundSelect">Som / Timbre</label>
+                <label for="editFolderSelect">Pasta do Áudio</label>
+                <select id="editFolderSelect"></select>
+              </div>
+              <div class="field">
+                <label for="editSoundSelect">Som dentro da Pasta</label>
                 <select id="editSoundSelect"></select>
               </div>
               <div class="field">
@@ -1263,6 +1444,10 @@
                   <option value="oneshot">One-Shot (Batida rápida)</option>
                   <option value="sustain">Pad Contínuo (Crossfade)</option>
                 </select>
+              </div>
+              <div class="field" style="grid-column: 1 / -1;">
+                <label>Cor do Pad</label>
+                <div class="color-palette" id="editColorPalette"></div>
               </div>
             </div>
 
@@ -1448,6 +1633,9 @@
       let appState = {
         currentPage: 'drums',
         activeBank: 1,
+        customFolders: [
+          { id: 'phone_uploads', name: 'Áudios do Celular', page: 'both' }
+        ],
         banks: { 1: createDefaultBank(1), 2: createDefaultBank(2), 3: createDefaultBank(3) }
       };
 
@@ -1456,7 +1644,12 @@
           const raw = localStorage.getItem(STORAGE_KEY);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (parsed && parsed.banks && parsed.banks[1]) appState = parsed;
+            if (parsed && parsed.banks && parsed.banks[1]) {
+              appState = parsed;
+              if (!Array.isArray(appState.customFolders) || appState.customFolders.length === 0) {
+                appState.customFolders = [{ id: 'phone_uploads', name: 'Áudios do Celular', page: 'both' }];
+              }
+            }
           }
         } catch (e) {}
       }
@@ -1491,8 +1684,10 @@
               userAudioFiles = (allReq.result || []).map(item => ({
                 id: item.id,
                 name: item.name,
+                folderId: item.folderId || 'phone_uploads',
                 mime: item.mime || 'audio/mpeg',
-                arrayBuffer: item.arrayBuffer,
+                size: item.size || (item.arrayBuffer ? item.arrayBuffer.byteLength : 0),
+                blob: item.blob || (item.arrayBuffer ? new Blob([item.arrayBuffer], { type: item.mime || 'audio/mpeg' }) : null),
                 blobUrl: null,
                 audioBuffer: null
               }));
@@ -1509,7 +1704,8 @@
         try {
           const tx = idb.transaction(STORE_NAME, 'readwrite');
           tx.objectStore(STORE_NAME).put({
-            id: rec.id, name: rec.name, mime: rec.mime, arrayBuffer: rec.arrayBuffer
+            id: rec.id, name: rec.name, folderId: rec.folderId || 'phone_uploads',
+            mime: rec.mime, size: rec.size || 0, blob: rec.blob
           });
         } catch (e) {}
       }
@@ -1591,10 +1787,22 @@
         });
         if (isSustain) {
           return {
-            stop: () => {
-              audio.pause();
-              audio.currentTime = 0;
-              activeHtmlAudios.delete(entry);
+            stop: (fadeSec = 0.6) => {
+              if (fadeSec <= 0.1) {
+                audio.pause(); audio.currentTime = 0; activeHtmlAudios.delete(entry);
+                return;
+              }
+              const steps = 10;
+              const startVol = audio.volume;
+              let step = 0;
+              const iv = setInterval(() => {
+                step++;
+                audio.volume = Math.max(0, startVol * (1 - step / steps));
+                if (step >= steps) {
+                  clearInterval(iv);
+                  audio.pause(); audio.currentTime = 0; activeHtmlAudios.delete(entry);
+                }
+              }, (fadeSec * 1000) / steps);
             }
           };
         }
@@ -1793,18 +2001,23 @@
         ensureAudio();
         const targetGain = channel === 'pads' ? padsMasterGain : drumsMasterGain;
 
-        // 1. User phone audio
+        // 1. User phone audio (OOM-safe: stream long Pads via HTML5 Audio, decode only short Drums < 1.2MB)
         if (soundId.startsWith('user_')) {
           const item = userAudioFiles.find(f => f.id === soundId);
-          if (!item) { showToast('Áudio não encontrado.'); return null; }
+          if (!item || !item.blob) { showToast('Áudio não encontrado.'); return null; }
           if (!item.blobUrl) {
-            item.blobUrl = URL.createObjectURL(new Blob([item.arrayBuffer], { type: item.mime || 'audio/mpeg' }));
+            item.blobUrl = URL.createObjectURL(item.blob);
+          }
+          const isLargeOrPad = isSustain || channel === 'pads' || (item.size > 1200000);
+          if (isLargeOrPad) {
+            return playHtmlAudioFallback(item.blobUrl, channel, isSustain);
           }
           if (item.audioBuffer) {
             return playDecodedBuffer(item.audioBuffer, targetGain, isSustain);
           }
           try {
-            const decoded = await audioCtx.decodeAudioData(item.arrayBuffer.slice(0));
+            const arr = await item.blob.arrayBuffer();
+            const decoded = await audioCtx.decodeAudioData(arr);
             item.audioBuffer = decoded;
             return playDecodedBuffer(decoded, targetGain, isSustain);
           } catch (err) {
@@ -1863,6 +2076,7 @@
         window._lastStopAt = Date.now();
         if (previewSession) { previewSession.stop(); previewSession = null; }
         if (metroRunning) stopMetronome();
+        if (looperState !== 'idle') stopLooper();
         renderPads();
       }
 
@@ -1887,11 +2101,20 @@
         return { beats: Number(parts[0]) || 4, unit: Number(parts[1]) || 4 };
       }
 
-      function playClickSound(time, isAccent, isSub) {
+      function getBeatLevels(bank, beats) {
+        if (!Array.isArray(bank.beatLevels) || bank.beatLevels.length !== beats) {
+          bank.beatLevels = Array.from({ length: beats }, (_, i) => (i === 0 ? 3 : 2));
+        }
+        return bank.beatLevels;
+      }
+
+      function playClickSound(time, level, isSub) {
+        if (!isSub && level === 0) return; // Muted beat!
         const bank = getBank();
         const type = bank.clickSound || 'wood';
         const osc = audioCtx.createOscillator();
         const g = audioCtx.createGain();
+        const isAccent = !isSub && level === 3;
         let freq = isAccent ? 1450 : isSub ? 760 : 1020;
         if (type === 'wood') {
           osc.type = 'sine';
@@ -1905,8 +2128,10 @@
         } else {
           osc.type = 'sine';
         }
+        const volMap = { 3: 0.9, 2: 0.55, 1: 0.24, 0: 0 };
+        const amp = isSub ? 0.22 : (volMap[level] ?? 0.55);
         osc.frequency.setValueAtTime(freq, time);
-        g.gain.setValueAtTime(isSub ? 0.28 : isAccent ? 0.85 : 0.55, time);
+        g.gain.setValueAtTime(amp, time);
         g.gain.exponentialRampToValueAtTime(0.001, time + (type === 'cowbell' ? 0.09 : 0.045));
         osc.connect(g);
         g.connect(clickMasterGain);
@@ -1932,11 +2157,12 @@
         const baseStepSec = (unit === 8 ? 30.0 : 60.0) / bpm;
         const subStepSec = baseStepSec / subdiv;
 
+        const levels = getBeatLevels(bank, beats);
         while (metroNextTime < audioCtx.currentTime + 0.1) {
           const beatIdx = Math.floor(metroSubStep / subdiv) % beats;
           const isBeatStart = (metroSubStep % subdiv) === 0;
-          const isAccent = isBeatStart && beatIdx === 0;
-          playClickSound(metroNextTime, isAccent, !isBeatStart);
+          const lvl = levels[beatIdx] ?? 2;
+          playClickSound(metroNextTime, lvl, !isBeatStart);
           if (isBeatStart) {
             const delayMs = Math.max(0, (metroNextTime - audioCtx.currentTime) * 1000);
             setTimeout(() => { if (metroRunning) updateMetroLeds(beatIdx); }, delayMs);
@@ -2015,9 +2241,19 @@
 
         const leds = document.createElement('div');
         leds.className = 'metro-leds';
+        const levels = getBeatLevels(bank, beats);
         for (let i = 0; i < beats; i++) {
-          const led = document.createElement('div');
+          const led = document.createElement('button');
+          led.type = 'button';
           led.className = 'metro-led';
+          led.dataset.level = String(levels[i]);
+          led.textContent = levels[i] === 0 ? '×' : String(i + 1);
+          led.title = 'Toque para alterar intensidade ou silenciar este tempo';
+          led.onclick = () => {
+            levels[i] = (levels[i] + 3) % 4; // 3->2->1->0->3
+            saveState();
+            renderPads();
+          };
           leds.appendChild(led);
         }
 
@@ -2163,7 +2399,9 @@
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'pad-btn';
-          if (isDrums) {
+          if (pad.color) {
+            btn.style.setProperty('--pad-color', pad.color);
+          } else if (isDrums) {
             const up = (pad.label || '').toUpperCase();
             if (/BOOM|IMPACT|808|SUB|KICK|SURDO/.test(up)) btn.dataset.accent = 'warm';
             else if (/CHIME|STALL|RISER|PRATO|CRASH|SHIMMER/.test(up)) btn.dataset.accent = 'violet';
@@ -2198,6 +2436,10 @@
             } else {
               btn.classList.add('hit');
               setTimeout(() => btn.classList.remove('hit'), 130);
+              if (channel === 'drums' && looperState === 'recording') {
+                if (loopEvents.length === 0) loopStartTime = performance.now();
+                loopEvents.push({ offsetMs: performance.now() - loopStartTime, soundId: pad.soundId });
+              }
               playSoundById(pad.soundId, channel, false);
             }
           });
@@ -2215,13 +2457,15 @@
       function getMenuFolders() {
         const apk = menuPage === 'drums' ? apkMidiaDrums : apkMidiaPads;
         const builtin = menuPage === 'drums' ? DRUM_FOLDERS : PAD_FOLDERS;
-        const phoneFolder = {
-          id: 'phone_uploads',
-          name: '📱 Áudios do Celular',
+        const customList = (appState.customFolders || []).map(cf => ({
+          id: cf.id,
+          name: '📱 ' + cf.name,
+          rawName: cf.name,
           isPhone: true,
-          sounds: userAudioFiles.map(u => ({ id: u.id, label: u.name }))
-        };
-        return [...apk, ...builtin, phoneFolder];
+          canDelete: cf.id !== 'phone_uploads',
+          sounds: userAudioFiles.filter(u => (u.folderId || 'phone_uploads') === cf.id).map(u => ({ id: u.id, label: u.name }))
+        }));
+        return [...apk, ...builtin, ...customList];
       }
 
       function getUsedSoundIds(page) {
@@ -2251,12 +2495,18 @@
         expBtn.style.cssText = 'padding:7px;font-size:11px;';
         expBtn.textContent = '⬇ Exportar';
         expBtn.onclick = () => {
-          const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-          const a = document.createElement('a');
-          a.href = URL.createObjectURL(blob);
-          a.download = 'ieq_drums_backup.json';
-          a.click();
-          showToast('Backup exportado!');
+          const jsonStr = JSON.stringify(appState, null, 2);
+          if (window.AndroidMedia && typeof window.AndroidMedia.saveBackupFile === 'function') {
+            window.AndroidMedia.saveBackupFile('ieq_drums_backup.json', jsonStr);
+            showToast('Escolha onde salvar o backup!');
+          } else {
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'ieq_drums_backup.json';
+            a.click();
+            showToast('Backup exportado!');
+          }
         };
         const impBtn = document.createElement('button');
         impBtn.type = 'button';
@@ -2266,6 +2516,30 @@
         impBtn.onclick = () => document.getElementById('backupImportInput').click();
         backupRow.append(expBtn, impBtn);
         left.appendChild(backupRow);
+
+        const newFolderRow = document.createElement('div');
+        newFolderRow.style.cssText = 'display:flex;gap:4px;margin-bottom:4px;';
+        const newFolderInp = document.createElement('input');
+        newFolderInp.type = 'text';
+        newFolderInp.placeholder = 'Nova pasta (ex: WARM)';
+        newFolderInp.style.cssText = 'flex:1;min-width:0;padding:6px 8px;border-radius:8px;border:1px solid var(--border);background:#070a0f;color:#fff;font-size:11px;';
+        const newFolderBtn = document.createElement('button');
+        newFolderBtn.type = 'button';
+        newFolderBtn.className = 'btn btn-cyan';
+        newFolderBtn.style.cssText = 'padding:6px 9px;font-size:11px;';
+        newFolderBtn.textContent = '+ Pasta';
+        newFolderBtn.onclick = () => {
+          const nm = newFolderInp.value.trim();
+          if (!nm) return;
+          const id = 'cf_' + Date.now();
+          appState.customFolders.push({ id, name: nm.toUpperCase(), page: 'both' });
+          saveState();
+          selectedFolderKey = id;
+          renderMenuModal();
+          showToast('Pasta "' + nm.toUpperCase() + '" criada!');
+        };
+        newFolderRow.append(newFolderInp, newFolderBtn);
+        left.appendChild(newFolderRow);
         folders.forEach(folder => {
           const usedCount = folder.sounds.filter(s => usedIds.has(s.id)).length;
           const btn = document.createElement('button');
@@ -2303,9 +2577,28 @@
         if (activeFolder.isPhone) {
           const importBtn = document.createElement('button');
           importBtn.className = 'btn btn-cyan';
-          importBtn.textContent = '+ Importar Áudios do Celular';
-          importBtn.onclick = () => document.getElementById('phoneFilesInput').click();
+          importBtn.textContent = '+ Importar Áudios Nesta Pasta';
+          importBtn.onclick = () => {
+            targetImportFolderId = activeFolder.id;
+            document.getElementById('phoneFilesInput').click();
+          };
           actionsRow.appendChild(importBtn);
+
+          if (activeFolder.canDelete) {
+            const delFolderBtn = document.createElement('button');
+            delFolderBtn.className = 'btn';
+            delFolderBtn.style.cssText = 'border-color:#ef4444;color:#ef4444;';
+            delFolderBtn.textContent = '🗑 Apagar Pasta';
+            delFolderBtn.onclick = () => {
+              userAudioFiles.filter(u => u.folderId === activeFolder.id).forEach(u => deleteUserAudio(u.id));
+              appState.customFolders = appState.customFolders.filter(cf => cf.id !== activeFolder.id);
+              saveState();
+              selectedFolderKey = 'phone_uploads';
+              renderMenuModal();
+              showToast('Pasta apagada!');
+            };
+            actionsRow.appendChild(delFolderBtn);
+          }
         }
 
         if (activeFolder.sounds.length > 0) {
@@ -2385,6 +2678,8 @@
         }
       }
 
+      let targetImportFolderId = 'phone_uploads';
+
       async function handlePhoneFiles(fileList) {
         const files = Array.from(fileList || []).filter(f =>
           f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(f.name)
@@ -2394,21 +2689,22 @@
           return;
         }
         for (const f of files) {
-          const arr = await f.arrayBuffer();
           const rec = {
             id: 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
             name: f.name.replace(/\.[^.]+$/, '').toUpperCase(),
+            folderId: targetImportFolderId || 'phone_uploads',
             mime: f.type || 'audio/mpeg',
-            arrayBuffer: arr,
+            size: f.size,
+            blob: f,
             blobUrl: null,
             audioBuffer: null
           };
           userAudioFiles.push(rec);
           persistUserAudio(rec);
         }
-        selectedFolderKey = 'phone_uploads';
+        selectedFolderKey = targetImportFolderId || 'phone_uploads';
         renderMenuModal();
-        showToast(files.length + ' áudio(s) salvos offline!');
+        showToast(files.length + ' áudio(s) importados sem pesar na memória!');
       }
 
       // =========================================================
@@ -2416,36 +2712,89 @@
       // =========================================================
       let editingPadIndex = 0;
 
-      function populateSoundSelect(selectedSoundId) {
-        const select = document.getElementById('editSoundSelect');
-        select.innerHTML = '';
-        const apkFolders = appState.currentPage === 'drums' ? apkMidiaDrums : apkMidiaPads;
-        const folders = [...apkFolders, ...(appState.currentPage === 'drums' ? DRUM_FOLDERS : PAD_FOLDERS)];
+      const PAD_COLOR_PRESETS = [
+        { label: 'Padrão', val: '' },
+        { label: 'Ciano', val: '#38e8f5' },
+        { label: 'Âmbar', val: '#fb923c' },
+        { label: 'Violeta', val: '#a78bfa' },
+        { label: 'Verde', val: '#a3e635' },
+        { label: 'Rosa', val: '#f472b6' },
+        { label: 'Vermelho', val: '#ef4444' },
+        { label: 'Amarelo', val: '#facc15' },
+        { label: 'Branco', val: '#f8fafc' }
+      ];
+      let editingPadColor = '';
 
-        folders.forEach(folder => {
-          const grp = document.createElement('optgroup');
-          grp.label = folder.name;
-          folder.sounds.forEach(s => {
-            const opt = document.createElement('option');
-            opt.value = s.id;
-            opt.textContent = s.label;
-            grp.appendChild(opt);
-          });
-          select.appendChild(grp);
+      function renderColorPalette(currentColor) {
+        editingPadColor = currentColor || '';
+        const wrap = document.getElementById('editColorPalette');
+        wrap.innerHTML = '';
+        PAD_COLOR_PRESETS.forEach(preset => {
+          const sw = document.createElement('button');
+          sw.type = 'button';
+          sw.className = 'color-swatch' + (editingPadColor === preset.val ? ' active' : '');
+          sw.title = preset.label;
+          sw.style.background = preset.val || 'linear-gradient(135deg, #38e8f5 50%, #1e293b 50%)';
+          sw.onclick = () => renderColorPalette(preset.val);
+          wrap.appendChild(sw);
         });
+        const customInp = document.createElement('input');
+        customInp.type = 'color';
+        customInp.className = 'color-picker-native';
+        customInp.value = editingPadColor || '#38e8f5';
+        customInp.title = 'Escolher qualquer cor';
+        customInp.oninput = () => {
+          editingPadColor = customInp.value;
+          wrap.querySelectorAll('.color-swatch').forEach(el => el.classList.remove('active'));
+        };
+        wrap.appendChild(customInp);
+      }
 
-        if (userAudioFiles.length > 0) {
-          const grp = document.createElement('optgroup');
-          grp.label = '📱 Áudios do Celular';
-          userAudioFiles.forEach(u => {
-            const opt = document.createElement('option');
-            opt.value = u.id;
-            opt.textContent = u.name;
-            grp.appendChild(opt);
-          });
-          select.appendChild(grp);
+      function getAllEditFolders() {
+        const apkFolders = appState.currentPage === 'drums' ? apkMidiaDrums : apkMidiaPads;
+        const builtin = appState.currentPage === 'drums' ? DRUM_FOLDERS : PAD_FOLDERS;
+        const custom = (appState.customFolders || []).map(cf => ({
+          id: cf.id,
+          name: '📱 ' + cf.name,
+          sounds: userAudioFiles.filter(u => (u.folderId || 'phone_uploads') === cf.id).map(u => ({ id: u.id, label: u.name }))
+        })).filter(f => f.sounds.length > 0);
+        return [...apkFolders, ...builtin, ...custom];
+      }
+
+      function populateSoundsForFolder(folderId, selectedSoundId) {
+        const folders = getAllEditFolders();
+        const folder = folders.find(f => f.id === folderId) || folders[0];
+        const soundSel = document.getElementById('editSoundSelect');
+        soundSel.innerHTML = '';
+        if (!folder) return;
+        folder.sounds.forEach(s => {
+          const opt = document.createElement('option');
+          opt.value = s.id;
+          opt.textContent = s.label;
+          soundSel.appendChild(opt);
+        });
+        if (selectedSoundId && folder.sounds.some(s => s.id === selectedSoundId)) {
+          soundSel.value = selectedSoundId;
         }
-        select.value = selectedSoundId;
+      }
+
+      function populateSoundSelect(selectedSoundId) {
+        const folders = getAllEditFolders();
+        const folderSel = document.getElementById('editFolderSelect');
+        folderSel.innerHTML = '';
+        let matchedFolderId = folders[0] ? folders[0].id : '';
+        folders.forEach(f => {
+          const opt = document.createElement('option');
+          opt.value = f.id;
+          opt.textContent = f.name + ' (' + f.sounds.length + ')';
+          folderSel.appendChild(opt);
+          if (f.sounds.some(s => s.id === selectedSoundId)) {
+            matchedFolderId = f.id;
+          }
+        });
+        folderSel.value = matchedFolderId;
+        folderSel.onchange = () => populateSoundsForFolder(folderSel.value, null);
+        populateSoundsForFolder(matchedFolderId, selectedSoundId);
       }
 
       function renderEditModal() {
@@ -2478,6 +2827,7 @@
         document.getElementById('editPadName').value = currentPad.label;
         document.getElementById('editPadMode').value = currentPad.mode;
         populateSoundSelect(currentPad.soundId);
+        renderColorPalette(currentPad.color || '');
       }
 
       // =========================================================
@@ -2619,7 +2969,7 @@
 
         const bName = document.getElementById('editBankName').value.trim();
         if (bName) bank.customName = bName.toUpperCase();
-        pads[editingPadIndex] = { label: name.toUpperCase(), soundId, mode };
+        pads[editingPadIndex] = { label: name.toUpperCase(), soundId, mode, color: editingPadColor };
         saveState();
         renderHeaderAndSidebars();
         renderPads();
@@ -2635,7 +2985,7 @@
         const soundId = document.getElementById('editSoundSelect').value;
         const mode = document.getElementById('editPadMode').value;
 
-        pads[editingPadIndex] = { label: name.toUpperCase(), soundId, mode };
+        pads[editingPadIndex] = { label: name.toUpperCase(), soundId, mode, color: editingPadColor };
         const cloned = JSON.parse(JSON.stringify(currentBank));
         cloned.id = targetBankId;
         cloned.name = 'Banco ' + targetBankId;
@@ -2656,6 +3006,75 @@
             e.target.classList.remove('open');
           }
         });
+      });
+
+      // =========================================================
+      // 8. GUITAR-PEDAL DRUM LOOPER (Record exact timing & repeat)
+      // =========================================================
+      let looperState = 'idle'; // 'idle' | 'recording' | 'playing'
+      let loopStartTime = 0;
+      let loopDuration = 0;
+      let loopEvents = []; // [{ offsetMs, soundId }]
+      let loopCycleTimer = null;
+      let loopHitTimers = [];
+
+      function updateLooperBtnUI() {
+        const btn = document.getElementById('loopBtn');
+        btn.classList.remove('recording', 'playing');
+        if (looperState === 'recording') btn.classList.add('recording');
+        if (looperState === 'playing') btn.classList.add('playing');
+      }
+
+      function clearLooperTimers() {
+        clearInterval(loopCycleTimer);
+        loopCycleTimer = null;
+        loopHitTimers.forEach(t => clearTimeout(t));
+        loopHitTimers = [];
+      }
+
+      function scheduleLoopCycle() {
+        loopHitTimers.forEach(t => clearTimeout(t));
+        loopHitTimers = [];
+        loopEvents.forEach(ev => {
+          const t = setTimeout(() => {
+            if (looperState === 'playing') {
+              playSoundById(ev.soundId, 'drums', false);
+            }
+          }, ev.offsetMs);
+          loopHitTimers.push(t);
+        });
+      }
+
+      function stopLooper() {
+        looperState = 'idle';
+        clearLooperTimers();
+        updateLooperBtnUI();
+      }
+
+      document.getElementById('loopBtn').addEventListener('click', () => {
+        ensureAudio();
+        if (looperState === 'idle') {
+          looperState = 'recording';
+          loopEvents = [];
+          loopStartTime = performance.now();
+          updateLooperBtnUI();
+          showToast('LOOP GRAVANDO — Bata nos Drums e toque em LOOP para fechar');
+        } else if (looperState === 'recording') {
+          if (loopEvents.length === 0) {
+            stopLooper();
+            showToast('Nenhum toque gravado no Loop.');
+            return;
+          }
+          loopDuration = Math.max(250, performance.now() - loopStartTime);
+          looperState = 'playing';
+          updateLooperBtnUI();
+          scheduleLoopCycle();
+          loopCycleTimer = setInterval(scheduleLoopCycle, loopDuration);
+          showToast('LOOP ATIVO (' + (loopDuration / 1000).toFixed(2) + 's)');
+        } else {
+          stopLooper();
+          showToast('Loop parado');
+        }
       });
 
       let stageLocked = false;
@@ -2710,6 +3129,10 @@
       initIDB().then(() => {
         renderHeaderAndSidebars();
         renderPads();
+        setTimeout(() => {
+          const sp = document.getElementById('splashScreen');
+          if (sp) sp.classList.add('hide');
+        }, 850);
       });
     })();
   </script>
