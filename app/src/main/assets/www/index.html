@@ -1,0 +1,2007 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#05070a" />
+  <title>IEQ DRUMS &amp; PADS — Offline Stage App</title>
+  <style>
+    :root {
+      --bg-deep: #05070a;
+      --bg-panel: #0b0f15;
+      --bg-card: #111722;
+      --cyan: #38e8f5;
+      --cyan-dim: rgba(56, 232, 245, 0.22);
+      --cyan-glow: rgba(56, 232, 245, 0.45);
+      --lime: #a3e635;
+      --lime-glow: rgba(163, 230, 53, 0.45);
+      --red: #ef4444;
+      --red-glow: rgba(239, 68, 68, 0.45);
+      --text: #f1f5f9;
+      --text-muted: #94a3b8;
+      --border: rgba(148, 163, 184, 0.18);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-deep);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Textured dark leather/stage background */
+    .stage-bg {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(56, 232, 245, 0.08), transparent 55%),
+        radial-gradient(circle at 15% 85%, rgba(163, 230, 53, 0.05), transparent 45%),
+        repeating-linear-gradient(45deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 3px),
+        repeating-linear-gradient(-45deg, rgba(0,0,0,0.35) 0px, rgba(0,0,0,0.35) 1px, transparent 1px, transparent 3px),
+        #05070a;
+      z-index: 0;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      padding: 12px 16px;
+      gap: 10px;
+    }
+
+    /* HEADER */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 54px;
+      padding: 0 4px;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 90px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(17, 23, 34, 0.85);
+      border: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--lime);
+      box-shadow: 0 0 8px var(--lime);
+    }
+
+    .brand-center {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .ieq-emblem {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 8px rgba(56, 232, 245, 0.25));
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: clamp(24px, 4vw, 38px);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      color: var(--cyan);
+      text-shadow: 0 0 18px rgba(56, 232, 245, 0.35);
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      min-width: 90px;
+    }
+
+    .page-switch-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 3px solid #ffffff;
+      color: #05070a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 18px var(--cyan-glow);
+      transition: transform 0.12s ease, box-shadow 0.15s ease;
+    }
+
+    .page-switch-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* MAIN WORKSPACE */
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 64px 1fr 68px;
+      gap: 14px;
+      align-items: center;
+    }
+
+    /* LEFT SIDEBAR: STOP + BANKS 1 2 3 */
+    .left-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      height: 100%;
+    }
+
+    .stop-btn {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: rgba(239, 68, 68, 0.12);
+      border: 4px solid var(--red);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px var(--red-glow);
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .stop-btn-inner {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      background: var(--red);
+    }
+
+    .stop-btn:active, .stop-btn.flash {
+      transform: scale(0.9);
+      background: rgba(239, 68, 68, 0.35);
+    }
+
+    .banks-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .bank-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: rgba(11, 15, 21, 0.9);
+      border: 3px solid #e2e8f0;
+      color: #f8fafc;
+      font-size: 20px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .bank-btn.active {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: rgba(163, 230, 53, 0.14);
+      box-shadow: 0 0 16px var(--lime-glow);
+      transform: scale(1.06);
+    }
+
+    .bank-caption {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      margin-top: -6px;
+    }
+
+    /* CENTER PADS GRID */
+    .pads-container {
+      height: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pads-grid {
+      width: 100%;
+      height: 100%;
+      max-width: 920px;
+      max-height: 520px;
+      display: grid;
+      gap: 14px;
+    }
+
+    .pads-grid.drums-grid {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(2, 1fr);
+    }
+
+    .pads-grid.melodic-grid {
+      grid-template-columns: repeat(4, 1fr);
+      grid-template-rows: repeat(3, 1fr);
+    }
+
+    .pad-btn {
+      position: relative;
+      background: linear-gradient(160deg, #0c1118 0%, #06080c 100%);
+      border: 4px solid var(--cyan);
+      border-radius: 18px;
+      color: var(--cyan);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7), inset 0 0 14px rgba(56, 232, 245, 0.08);
+      transition: transform 0.07s ease, box-shadow 0.12s ease, background 0.12s ease;
+    }
+
+    .pad-btn:active, .pad-btn.hit {
+      transform: scale(0.96);
+      background: linear-gradient(160deg, rgba(56, 232, 245, 0.25) 0%, rgba(12, 17, 24, 0.95) 100%);
+      box-shadow: 0 0 26px var(--cyan-glow), inset 0 0 22px rgba(56, 232, 245, 0.3);
+    }
+
+    .pad-btn.sustained {
+      border-color: var(--lime);
+      color: var(--lime);
+      background: linear-gradient(160deg, rgba(163, 230, 53, 0.22) 0%, #090e0a 100%);
+      box-shadow: 0 0 24px var(--lime-glow), inset 0 0 18px rgba(163, 230, 53, 0.22);
+    }
+
+    .pad-label {
+      font-size: clamp(16px, 2.3vw, 28px);
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-align: center;
+      line-height: 1.12;
+      word-break: break-word;
+      pointer-events: none;
+    }
+
+    .pad-sub {
+      position: absolute;
+      bottom: 6px;
+      right: 10px;
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: rgba(148, 163, 184, 0.65);
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+
+    .pad-btn.sustained .pad-sub {
+      color: var(--lime);
+    }
+
+    /* RIGHT SIDEBAR: EDIT, MENU, VOLUME */
+    .right-bar {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      height: 100%;
+    }
+
+    .icon-action-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(17, 23, 34, 0.85);
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .icon-action-btn:hover {
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .icon-action-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* VERTICAL VOLUME SLIDER */
+    .volume-widget {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .volume-pct {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--cyan);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .volume-track {
+      position: relative;
+      width: 42px;
+      height: 155px;
+      border-radius: 14px;
+      background: #272e3a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      overflow: hidden;
+      cursor: ns-resize;
+      touch-action: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .volume-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, #e2e8f0 0%, #cbd5e1 100%);
+      border-radius: 10px;
+      pointer-events: none;
+      transition: height 0.04s linear;
+    }
+
+    .volume-icon {
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+      color: #334155;
+      pointer-events: none;
+    }
+
+    .volume-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    /* MODALS */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 8, 0.82);
+      backdrop-filter: blur(8px);
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      background: var(--bg-panel);
+      border: 1px solid rgba(56, 232, 245, 0.35);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      background: rgba(17, 23, 34, 0.9);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .close-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .modal-body {
+      padding: 16px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .tabs-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: rgba(56, 232, 245, 0.14);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .section-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-heading {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .folder-card {
+      background: rgba(5, 7, 10, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .folder-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .folder-name {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge-in-use {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(163, 230, 53, 0.18);
+      border: 1px solid var(--lime);
+      color: var(--lime);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+    }
+
+    .sound-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .sound-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sound-chip.used {
+      border-color: rgba(163, 230, 53, 0.55);
+      background: rgba(163, 230, 53, 0.08);
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #1e293b;
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-cyan {
+      background: var(--cyan);
+      border-color: var(--cyan);
+      color: #05070a;
+    }
+
+    .btn-lime {
+      background: var(--lime);
+      border-color: var(--lime);
+      color: #05070a;
+    }
+
+    .btn-outline-cyan {
+      background: rgba(56, 232, 245, 0.1);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    /* EDIT MODAL SPECIFIC */
+    .pad-selector-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .pad-pill {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b0f15;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pad-pill.active {
+      border-color: var(--cyan);
+      background: rgba(56, 232, 245, 0.16);
+      color: var(--cyan);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .field input, .field select {
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #070a0f;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+    }
+
+    .field input:focus, .field select:focus {
+      border-color: var(--cyan);
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(56, 232, 245, 0.08);
+      border: 1px dashed rgba(56, 232, 245, 0.45);
+      flex-wrap: wrap;
+    }
+
+    .save-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+    }
+
+    .save-card {
+      background: rgba(5, 7, 10, 0.6);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .save-card h4 {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text);
+    }
+
+    .save-card p {
+      margin: 0;
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* TOAST */
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      border: 1px solid var(--cyan);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* PORTRAIT / SMALL SCREEN ADAPTATION */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 10px;
+      }
+      .workspace {
+        grid-template-columns: 50px 1fr 54px;
+        gap: 8px;
+      }
+      .pads-grid {
+        gap: 8px;
+      }
+      .pads-grid.drums-grid {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .pads-grid.melodic-grid {
+        grid-template-columns: repeat(3, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+      }
+      .volume-track {
+        height: 115px;
+        width: 36px;
+      }
+      .status-pill {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="stage-bg"></div>
+
+  <div class="app-shell">
+    <!-- HEADER -->
+    <header class="header">
+      <div class="header-left">
+        <div class="status-pill" id="offlineBadge">
+          <span class="status-dot"></span>
+          <span>100% OFFLINE</span>
+        </div>
+      </div>
+
+      <div class="brand-center">
+        <!-- IEQ 4-Square Emblem -->
+        <svg class="ieq-emblem" viewBox="0 0 64 64" fill="none" aria-label="Emblema IEQ">
+          <rect x="4" y="4" width="25" height="25" rx="4" fill="#180c10" stroke="#ef4444" stroke-width="2"/>
+          <path d="M16.5 9V24M11.5 14H21.5" stroke="#ef4444" stroke-width="3" stroke-linecap="round"/>
+          <rect x="35" y="4" width="25" height="25" rx="4" fill="#181508" stroke="#facc15" stroke-width="2"/>
+          <path d="M41 20C43 14 48 12 54 11C52 15 51 18 48 21C45 22 42 22 41 20Z" fill="#facc15"/>
+          <rect x="4" y="35" width="25" height="25" rx="4" fill="#091522" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M11 41H22L20 48C19 50 14 50 13 48L11 41ZM16.5 49V55M13 55H20" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="35" y="35" width="25" height="25" rx="4" fill="#150d22" stroke="#a855f7" stroke-width="2"/>
+          <path d="M40 53L42 43L47.5 48L53 43L55 53H40Z" stroke="#a855f7" stroke-width="2.3" stroke-linejoin="round"/>
+        </svg>
+        <h1 class="brand-title" id="pageTitle">IEQ DRUMS</h1>
+      </div>
+
+      <div class="header-right">
+        <button class="page-switch-btn" id="pageSwitchBtn" title="Alternar entre Drums e Pads" aria-label="Alternar página">
+          <svg id="pageSwitchIcon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="9 18 15 12 9 6"></polyline>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT BAR: STOP + BANKS 1, 2, 3 -->
+      <aside class="left-bar">
+        <button class="stop-btn" id="stopAllBtn" title="STOP GERAL (Para Drums e Pads)" aria-label="Parar todos os sons">
+          <div class="stop-btn-inner"></div>
+        </button>
+
+        <div class="banks-stack" role="group" aria-label="Bancos de Dados">
+          <button class="bank-btn active" data-bank="1" id="bankBtn1">1</button>
+          <button class="bank-btn" data-bank="2" id="bankBtn2">2</button>
+          <button class="bank-btn" data-bank="3" id="bankBtn3">3</button>
+          <span class="bank-caption" id="bankLabel">BANCO 1</span>
+        </div>
+      </aside>
+
+      <!-- CENTER PADS -->
+      <section class="pads-container">
+        <div class="pads-grid drums-grid" id="padsGrid"></div>
+      </section>
+
+      <!-- RIGHT BAR: EDIT + MENU + VOLUME -->
+      <aside class="right-bar">
+        <button class="icon-action-btn" id="openEditBtn" title="Editar Pads e Bancos" aria-label="Editar">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"></path>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+          </svg>
+        </button>
+
+        <button class="icon-action-btn" id="openMenuBtn" title="Menu de Pastas e Arquivos" aria-label="Menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6"></line>
+            <line x1="8" y1="12" x2="21" y2="12"></line>
+            <line x1="8" y1="18" x2="21" y2="18"></line>
+            <circle cx="4" cy="6" r="1.2" fill="currentColor"></circle>
+            <circle cx="4" cy="12" r="1.2" fill="currentColor"></circle>
+            <circle cx="4" cy="18" r="1.2" fill="currentColor"></circle>
+          </svg>
+        </button>
+
+        <div class="volume-widget">
+          <span class="volume-pct" id="volumePct">85%</span>
+          <div class="volume-track" id="volumeTrack" role="slider" aria-label="Volume da página atual" aria-valuemin="0" aria-valuemax="100" aria-valuenow="85">
+            <div class="volume-fill" id="volumeFill" style="height: 85%;"></div>
+            <svg class="volume-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            </svg>
+          </div>
+          <span class="volume-label" id="volumePageLabel">VOL DRUMS</span>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL: MENU DE PASTAS (PONTO 4) -->
+  <div class="modal-backdrop" id="menuModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="menuModalTitle">Menu de Pastas &amp; Áudios</h2>
+        <button class="close-btn" id="closeMenuBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="tabs-row">
+          <button class="tab-btn active" data-menupage="drums" id="menuTabDrums">Pastas de DRUMS</button>
+          <button class="tab-btn" data-menupage="pads" id="menuTabPads">Pastas de PADS</button>
+        </div>
+
+        <div class="section-box">
+          <div class="section-heading">
+            <span>1. Pastas Internas do App (3 Kits Organizados)</span>
+            <span style="color: var(--lime); font-size: 11px;">● Indica o que está em uso</span>
+          </div>
+          <div id="builtinFoldersList" style="display:flex; flex-direction:column; gap:10px;"></div>
+        </div>
+
+        <div class="section-box">
+          <div class="section-heading">
+            <span>2. Pasta do Celular (Áudios Baixados Offline)</span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <label class="btn btn-cyan" style="cursor:pointer;">
+              📁 Selecionar Pasta do Celular
+              <input type="file" id="phoneFolderInput" webkitdirectory multiple accept="audio/*" hidden />
+            </label>
+            <label class="btn btn-outline-cyan" style="cursor:pointer;">
+              🎵 Selecionar Arquivos (.mp3, .wav)
+              <input type="file" id="phoneFilesInput" multiple accept="audio/*" hidden />
+            </label>
+          </div>
+          <div id="phoneFilesList" class="sound-chips"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR PADS & BANCOS (PONTO 5) -->
+  <div class="modal-backdrop" id="editModal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 class="modal-title" id="editModalTitle">Editor de Pads &amp; Bancos</h2>
+        <button class="close-btn" id="closeEditBtn" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="section-box">
+          <div class="section-heading">
+            <span id="editContextLabel">Selecione o Pad para editar</span>
+          </div>
+          <div class="pad-selector-grid" id="editPadSelector"></div>
+        </div>
+
+        <div class="section-box">
+          <div class="form-grid">
+            <div class="field">
+              <label for="editPadName">Nome do Pad</label>
+              <input type="text" id="editPadName" maxlength="16" placeholder="Ex: CLAP" />
+            </div>
+            <div class="field">
+              <label for="editSoundSelect">Som / Timbre</label>
+              <select id="editSoundSelect"></select>
+            </div>
+            <div class="field">
+              <label for="editPadMode">Modo de Disparo</label>
+              <select id="editPadMode">
+                <option value="oneshot">One-Shot (Batida rápida)</option>
+                <option value="sustain">Pad Contínuo (Crossfade)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="preview-bar">
+            <span style="font-size:12px; font-weight:700; color:var(--cyan);">
+              🔊 Ouvir antes de salvar:
+            </span>
+            <div style="display:flex; gap:8px;">
+              <button class="btn btn-outline-cyan" id="previewPlayBtn">▶ Ouvir Prévia</button>
+              <button class="btn" id="previewStopBtn">■ Parar Prévia</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="save-actions-grid">
+          <div class="save-card">
+            <h4>Opção 1: Salvar Individual</h4>
+            <p>Atualiza apenas este pad no <strong id="saveSingleBankText">Banco 1</strong>.</p>
+            <button class="btn btn-cyan" id="saveSingleBtn">Salvar Só Este Pad</button>
+          </div>
+
+          <div class="save-card">
+            <h4>Opção 2: Salvar Coletivo / Banco</h4>
+            <p>Salva toda a configuração atual no banco escolhido:</p>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <select id="targetBankSelect" style="flex:1; padding:7px; border-radius:8px; background:#070a0f; color:#fff; border:1px solid var(--border); font-weight:700;">
+                <option value="1">Banco 1</option>
+                <option value="2">Banco 2</option>
+                <option value="3">Banco 3</option>
+              </select>
+              <button class="btn btn-lime" id="saveCollectiveBtn">Salvar Coletivo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const DRUM_FOLDERS = [
+        {
+          id: 'drums_worship',
+          name: 'Pasta 1: Worship & Ao Vivo',
+          sounds: [
+            { id: 'w_clap', label: 'CLAP', synth: 'clap' },
+            { id: 'w_boom', label: 'BOOM', synth: 'boom' },
+            { id: 'w_chime', label: 'CHIME', synth: 'chime' },
+            { id: 'w_stall', label: 'STALL', synth: 'stall' },
+            { id: 'w_impact', label: 'IMPACT', synth: 'impact' },
+            { id: 'w_snare', label: 'SNARE', synth: 'snare' },
+            { id: 'w_clap2', label: 'CLAP DUPLO', synth: 'clap_double' },
+            { id: 'w_cond', label: 'COND', synth: 'cond' }
+          ]
+        },
+        {
+          id: 'drums_acoustic',
+          name: 'Pasta 2: Acústico & Orgânico',
+          sounds: [
+            { id: 'a_kick', label: 'KICK SECO', synth: 'kick_dry' },
+            { id: 'a_snare', label: 'CAIXA', synth: 'snare_ac' },
+            { id: 'a_rim', label: 'RIMSHOT', synth: 'rim' },
+            { id: 'a_tamb', label: 'MEIA LUA', synth: 'tamb' },
+            { id: 'a_shaker', label: 'SHAKER', synth: 'shaker' },
+            { id: 'a_ride', label: 'CONDUÇÃO', synth: 'ride' },
+            { id: 'a_tom', label: 'SURDO', synth: 'tom' },
+            { id: 'a_crash', label: 'PRATO', synth: 'crash' }
+          ]
+        },
+        {
+          id: 'drums_electro',
+          name: 'Pasta 3: Eletrônico & Impacto',
+          sounds: [
+            { id: 'e_808', label: '808 SUB', synth: 'sub808' },
+            { id: 'e_snap', label: 'SNAP', synth: 'snap' },
+            { id: 'e_riser', label: 'RISER', synth: 'riser' },
+            { id: 'e_drop', label: 'SUB DROP', synth: 'drop' },
+            { id: 'e_trap', label: 'TRAP SNARE', synth: 'trap_snare' },
+            { id: 'e_hat', label: 'HI-HAT', synth: 'hihat' },
+            { id: 'e_perc', label: 'PERC FX', synth: 'perc' },
+            { id: 'e_boom', label: 'FX BOOM', synth: 'impact' }
+          ]
+        }
+      ];
+
+      const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'];
+      const NOTE_FREQS = {
+        'C': 130.81, 'C#': 138.59, 'D': 146.83, 'D#': 155.56,
+        'E': 164.81, 'F': 174.61, 'F#': 185.00, 'G': 196.00,
+        'G#': 207.65, 'A': 220.00, 'A#': 233.08, 'B': 246.94
+      };
+
+      const PAD_FOLDERS = [
+        {
+          id: 'pads_shimmer',
+          name: 'Pasta 1: Shimmer Worship',
+          timbre: 'shimmer',
+          sounds: NOTE_NAMES.map(n => ({ id: 'pad_shimmer_' + n, label: n + ' (Shimmer)', note: n, timbre: 'shimmer' }))
+        },
+        {
+          id: 'pads_warm',
+          name: 'Pasta 2: Warm Analog',
+          timbre: 'warm',
+          sounds: NOTE_NAMES.map(n => ({ id: 'pad_warm_' + n, label: n + ' (Warm)', note: n, timbre: 'warm' }))
+        },
+        {
+          id: 'pads_organ',
+          name: 'Pasta 3: Deep Organ & Strings',
+          timbre: 'organ',
+          sounds: NOTE_NAMES.map(n => ({ id: 'pad_organ_' + n, label: n + ' (Organ)', note: n, timbre: 'organ' }))
+        }
+      ];
+
+      function createDefaultBank(bankNum) {
+        const drumFolder = DRUM_FOLDERS[(bankNum - 1) % DRUM_FOLDERS.length];
+        const padFolder = PAD_FOLDERS[(bankNum - 1) % PAD_FOLDERS.length];
+        return {
+          id: bankNum,
+          name: 'Banco ' + bankNum,
+          drumsVolume: 88,
+          padsVolume: 55,
+          drums: drumFolder.sounds.map(s => ({
+            label: s.label,
+            soundId: s.id,
+            mode: 'oneshot'
+          })),
+          pads: padFolder.sounds.map((s, idx) => ({
+            label: NOTE_NAMES[idx],
+            soundId: s.id,
+            mode: 'sustain'
+          }))
+        };
+      }
+
+      const STORAGE_KEY = 'ieq_drums_pads_state_v1';
+      let appState = {
+        currentPage: 'drums',
+        activeBank: 1,
+        banks: {
+          1: createDefaultBank(1),
+          2: createDefaultBank(2),
+          3: createDefaultBank(3)
+        }
+      };
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.banks && parsed.banks[1]) {
+              appState = parsed;
+            }
+          }
+        } catch (e) {}
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (e) {}
+      }
+
+      // =========================================================
+      // 2B. AUTO-DISCOVERY OF APK FOLDERS: MIDIA/DRUMS & MIDIA/PADS
+      // =========================================================
+      let apkMidiaDrums = []; // [{ id, name, sounds: [{ id, label, url }] }]
+      let apkMidiaPads = [];
+      const assetBufferCache = new Map();
+
+      function loadApkMidiaCatalog() {
+        if (window.AndroidMedia && typeof window.AndroidMedia.getMediaCatalog === 'function') {
+          try {
+            const raw = window.AndroidMedia.getMediaCatalog();
+            const catalog = JSON.parse(raw);
+            if (Array.isArray(catalog.drums)) {
+              apkMidiaDrums = catalog.drums.map((folder, i) => ({
+                id: 'apk_drums_' + i,
+                name: '📁 MIDIA/DRUMS/' + folder.folder,
+                sounds: folder.files.map((fname, j) => ({
+                  id: 'asset_d_' + i + '_' + j,
+                  label: fname.replace(/\.[^.]+$/, '').toUpperCase(),
+                  url: 'MIDIA/DRUMS/' + encodeURIComponent(folder.folder) + '/' + encodeURIComponent(fname)
+                }))
+              }));
+            }
+            if (Array.isArray(catalog.pads)) {
+              apkMidiaPads = catalog.pads.map((folder, i) => ({
+                id: 'apk_pads_' + i,
+                name: '📁 MIDIA/PADS/' + folder.folder,
+                sounds: folder.files.map((fname, j) => ({
+                  id: 'asset_p_' + i + '_' + j,
+                  label: fname.replace(/\.[^.]+$/, '').toUpperCase(),
+                  url: 'MIDIA/PADS/' + encodeURIComponent(folder.folder) + '/' + encodeURIComponent(fname)
+                }))
+              }));
+            }
+          } catch (e) {}
+        }
+      }
+
+      const DB_NAME = 'IEQDrumsOfflineAudioDB';
+      const STORE_NAME = 'user_audio';
+      let userAudioFiles = [];
+      let idb = null;
+
+      function initIDB() {
+        return new Promise((resolve) => {
+          if (!window.indexedDB) { resolve(); return; }
+          const req = indexedDB.open(DB_NAME, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(STORE_NAME)) {
+              db.createObjectStore(STORE_NAME, { keyPath: 'id' });
+            }
+          };
+          req.onsuccess = (e) => {
+            idb = e.target.result;
+            const tx = idb.transaction(STORE_NAME, 'readonly');
+            const store = tx.objectStore(STORE_NAME);
+            const allReq = store.getAll();
+            allReq.onsuccess = () => {
+              userAudioFiles = (allReq.result || []).map(item => ({
+                id: item.id,
+                name: item.name,
+                folder: item.folder || 'Celular',
+                arrayBuffer: item.arrayBuffer,
+                audioBuffer: null
+              }));
+              resolve();
+            };
+            allReq.onerror = () => resolve();
+          };
+          req.onerror = () => resolve();
+        });
+      }
+
+      function persistUserAudio(record) {
+        if (!idb) return;
+        try {
+          const tx = idb.transaction(STORE_NAME, 'readwrite');
+          tx.objectStore(STORE_NAME).put({
+            id: record.id,
+            name: record.name,
+            folder: record.folder,
+            arrayBuffer: record.arrayBuffer
+          });
+        } catch (e) {}
+      }
+
+      function deleteUserAudio(id) {
+        userAudioFiles = userAudioFiles.filter(f => f.id !== id);
+        if (idb) {
+          try {
+            const tx = idb.transaction(STORE_NAME, 'readwrite');
+            tx.objectStore(STORE_NAME).delete(id);
+          } catch (e) {}
+        }
+      }
+
+      let audioCtx = null;
+      let drumsMasterGain = null;
+      let padsMasterGain = null;
+      let activeDrumNodes = new Set();
+      let activePadSession = null;
+      let previewSession = null;
+
+      function ensureAudio() {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          audioCtx = new AC();
+          drumsMasterGain = audioCtx.createGain();
+          padsMasterGain = audioCtx.createGain();
+          drumsMasterGain.connect(audioCtx.destination);
+          padsMasterGain.connect(audioCtx.destination);
+          syncVolumes();
+        }
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      }
+
+      function syncVolumes() {
+        const bank = getBank();
+        if (drumsMasterGain && audioCtx) {
+          drumsMasterGain.gain.setTargetAtTime((bank.drumsVolume / 100), audioCtx.currentTime, 0.015);
+        }
+        if (padsMasterGain && audioCtx) {
+          padsMasterGain.gain.setTargetAtTime((bank.padsVolume / 100), audioCtx.currentTime, 0.02);
+        }
+      }
+
+      function createNoiseBuffer(durationSec) {
+        const len = Math.floor(audioCtx.sampleRate * durationSec);
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          data[i] = Math.random() * 2 - 1;
+        }
+        return buf;
+      }
+
+      function playSynthDrum(synthType, targetGain) {
+        const now = audioCtx.currentTime;
+        const trackNode = (node, stopAt) => {
+          activeDrumNodes.add(node);
+          node.onended = () => activeDrumNodes.delete(node);
+          if (stopAt) node.stop(stopAt);
+        };
+
+        if (synthType === 'boom' || synthType === 'impact' || synthType === 'sub808' || synthType === 'drop') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          const startFreq = synthType === 'impact' ? 140 : synthType === 'drop' ? 110 : 95;
+          const endFreq = synthType === 'sub808' ? 36 : 32;
+          const dur = synthType === 'impact' ? 1.4 : synthType === 'drop' ? 1.6 : 1.1;
+          osc.frequency.setValueAtTime(startFreq, now);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, now + dur * 0.65);
+          gain.gain.setValueAtTime(0.95, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(targetGain);
+          osc.start(now);
+          trackNode(osc, now + dur);
+
+          if (synthType === 'impact') {
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = createNoiseBuffer(1.0);
+            const flt = audioCtx.createBiquadFilter();
+            flt.type = 'lowpass';
+            flt.frequency.setValueAtTime(1400, now);
+            flt.frequency.exponentialRampToValueAtTime(180, now + 0.9);
+            const ng = audioCtx.createGain();
+            ng.gain.setValueAtTime(0.45, now);
+            ng.gain.exponentialRampToValueAtTime(0.001, now + 0.95);
+            noise.connect(flt); flt.connect(ng); ng.connect(targetGain);
+            noise.start(now);
+            trackNode(noise, now + 1.0);
+          }
+          return;
+        }
+
+        if (synthType === 'kick_dry' || synthType === 'tom') {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(synthType === 'tom' ? 160 : 135, now);
+          osc.frequency.exponentialRampToValueAtTime(synthType === 'tom' ? 68 : 48, now + 0.18);
+          gain.gain.setValueAtTime(0.9, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
+          osc.connect(gain); gain.connect(targetGain);
+          osc.start(now);
+          trackNode(osc, now + 0.36);
+          return;
+        }
+
+        if (synthType === 'clap' || synthType === 'clap_double' || synthType === 'snap') {
+          const hits = synthType === 'clap_double' ? [0, 0.03, 0.14, 0.17] : synthType === 'snap' ? [0] : [0, 0.018, 0.036];
+          hits.forEach((offset, idx) => {
+            const noise = audioCtx.createBufferSource();
+            noise.buffer = createNoiseBuffer(0.28);
+            const flt = audioCtx.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.value = synthType === 'snap' ? 2400 : 1350;
+            flt.Q.value = 1.6;
+            const g = audioCtx.createGain();
+            const t = now + offset;
+            g.gain.setValueAtTime(0.75, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + (idx === hits.length - 1 ? 0.25 : 0.09));
+            noise.connect(flt); flt.connect(g); g.connect(targetGain);
+            noise.start(t);
+            trackNode(noise, t + 0.28);
+          });
+          return;
+        }
+
+        if (synthType === 'snare' || synthType === 'snare_ac' || synthType === 'trap_snare' || synthType === 'rim') {
+          const osc = audioCtx.createOscillator();
+          const og = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(synthType === 'rim' ? 420 : 195, now);
+          osc.frequency.exponentialRampToValueAtTime(95, now + 0.12);
+          og.gain.setValueAtTime(0.55, now);
+          og.gain.exponentialRampToValueAtTime(0.001, now + 0.16);
+          osc.connect(og); og.connect(targetGain);
+          osc.start(now);
+          trackNode(osc, now + 0.17);
+
+          const noise = audioCtx.createBufferSource();
+          noise.buffer = createNoiseBuffer(0.32);
+          const flt = audioCtx.createBiquadFilter();
+          flt.type = 'highpass';
+          flt.frequency.value = synthType === 'trap_snare' ? 2200 : 1100;
+          const ng = audioCtx.createGain();
+          ng.gain.setValueAtTime(synthType === 'rim' ? 0.25 : 0.65, now);
+          ng.gain.exponentialRampToValueAtTime(0.001, now + (synthType === 'rim' ? 0.08 : 0.28));
+          noise.connect(flt); flt.connect(ng); ng.connect(targetGain);
+          noise.start(now);
+          trackNode(noise, now + 0.3);
+          return;
+        }
+
+        if (synthType === 'chime' || synthType === 'cond') {
+          const freqs = synthType === 'chime' ? [1046.5, 1318.5, 1567.98, 2093] : [523.25, 659.25, 783.99];
+          freqs.forEach((f, i) => {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sine';
+            const t = now + i * (synthType === 'chime' ? 0.065 : 0.01);
+            osc.frequency.setValueAtTime(f, t);
+            g.gain.setValueAtTime(0.24, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 1.3);
+            osc.connect(g); g.connect(targetGain);
+            osc.start(t);
+            trackNode(osc, t + 1.35);
+          });
+          return;
+        }
+
+        const noise = audioCtx.createBufferSource();
+        const dur = (synthType === 'crash' || synthType === 'stall' || synthType === 'riser') ? 1.3 : 0.25;
+        noise.buffer = createNoiseBuffer(dur);
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = synthType === 'riser' ? 'bandpass' : 'highpass';
+        if (synthType === 'riser') {
+          flt.frequency.setValueAtTime(300, now);
+          flt.frequency.exponentialRampToValueAtTime(4200, now + dur);
+        } else {
+          flt.frequency.value = (synthType === 'hihat' || synthType === 'shaker' || synthType === 'tamb') ? 5200 : 2800;
+        }
+        const g = audioCtx.createGain();
+        if (synthType === 'riser') {
+          g.gain.setValueAtTime(0.02, now);
+          g.gain.linearRampToValueAtTime(0.65, now + dur - 0.05);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        } else {
+          g.gain.setValueAtTime(0.48, now);
+          g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        }
+        noise.connect(flt); flt.connect(g); g.connect(targetGain);
+        noise.start(now);
+        trackNode(noise, now + dur);
+      }
+
+      function startSynthPad(note, timbre, targetGain) {
+        const baseFreq = NOTE_FREQS[note] || 130.81;
+        const now = audioCtx.currentTime;
+        const padGain = audioCtx.createGain();
+        padGain.gain.setValueAtTime(0.001, now);
+        padGain.gain.linearRampToValueAtTime(0.45, now + 0.65);
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(timbre === 'shimmer' ? 2100 : timbre === 'organ' ? 1450 : 980, now);
+
+        padGain.connect(filter);
+        filter.connect(targetGain);
+
+        const oscs = [];
+        const ratios = timbre === 'shimmer' ? [1, 1.5, 2, 2.006, 4] : timbre === 'organ' ? [0.5, 1, 1.5, 2] : [1, 1.004, 0.996, 1.5];
+        ratios.forEach((r, idx) => {
+          const osc = audioCtx.createOscillator();
+          osc.type = timbre === 'organ' ? 'triangle' : idx % 2 === 0 ? 'sawtooth' : 'sine';
+          osc.frequency.setValueAtTime(baseFreq * r, now);
+          const og = audioCtx.createGain();
+          og.gain.value = idx >= 3 ? 0.14 : 0.25;
+          osc.connect(og);
+          og.connect(padGain);
+          osc.start(now);
+          oscs.push(osc);
+        });
+
+        return {
+          stop: () => {
+            const t = audioCtx.currentTime;
+            padGain.gain.cancelScheduledValues(t);
+            padGain.gain.setValueAtTime(Math.max(padGain.gain.value, 0.001), t);
+            padGain.gain.exponentialRampToValueAtTime(0.0008, t + 0.45);
+            oscs.forEach(o => {
+              try { o.stop(t + 0.5); } catch (e) {}
+            });
+          }
+        };
+      }
+
+      async function playSoundById(soundId, targetGain, isSustain) {
+        ensureAudio();
+        if (soundId.startsWith('user_')) {
+          const item = userAudioFiles.find(f => f.id === soundId);
+          if (item) {
+            if (!item.audioBuffer) {
+              item.audioBuffer = await audioCtx.decodeAudioData(item.arrayBuffer.slice(0));
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = item.audioBuffer;
+            src.loop = !!isSustain;
+            const g = audioCtx.createGain();
+            const now = audioCtx.currentTime;
+            if (isSustain) {
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.9, now + 0.4);
+            }
+            src.connect(g);
+            g.connect(targetGain);
+            src.start(now);
+            if (!isSustain) {
+              activeDrumNodes.add(src);
+              src.onended = () => activeDrumNodes.delete(src);
+              return null;
+            }
+            return {
+              stop: () => {
+                const t = audioCtx.currentTime;
+                g.gain.linearRampToValueAtTime(0.0001, t + 0.35);
+                try { src.stop(t + 0.4); } catch (e) {}
+              }
+            };
+          }
+        }
+
+        if (soundId.startsWith('asset_')) {
+          const allApk = [...apkMidiaDrums, ...apkMidiaPads];
+          let targetSound = null;
+          for (const f of allApk) {
+            const found = f.sounds.find(s => s.id === soundId);
+            if (found) { targetSound = found; break; }
+          }
+          if (targetSound) {
+            let buf = assetBufferCache.get(targetSound.url);
+            if (!buf) {
+              const resp = await fetch(targetSound.url);
+              const arr = await resp.arrayBuffer();
+              buf = await audioCtx.decodeAudioData(arr);
+              assetBufferCache.set(targetSound.url, buf);
+            }
+            const src = audioCtx.createBufferSource();
+            src.buffer = buf;
+            src.loop = !!isSustain;
+            const g = audioCtx.createGain();
+            const now = audioCtx.currentTime;
+            if (isSustain) {
+              g.gain.setValueAtTime(0.001, now);
+              g.gain.linearRampToValueAtTime(0.9, now + 0.4);
+            }
+            src.connect(g);
+            g.connect(targetGain);
+            src.start(now);
+            if (!isSustain) {
+              activeDrumNodes.add(src);
+              src.onended = () => activeDrumNodes.delete(src);
+              return null;
+            }
+            return {
+              stop: () => {
+                const t = audioCtx.currentTime;
+                g.gain.linearRampToValueAtTime(0.0001, t + 0.35);
+                try { src.stop(t + 0.4); } catch (e) {}
+              }
+            };
+          }
+        }
+
+        for (const folder of DRUM_FOLDERS) {
+          const found = folder.sounds.find(s => s.id === soundId);
+          if (found) {
+            playSynthDrum(found.synth, targetGain);
+            return null;
+          }
+        }
+
+        for (const folder of PAD_FOLDERS) {
+          const found = folder.sounds.find(s => s.id === soundId);
+          if (found) {
+            return startSynthPad(found.note, found.timbre, targetGain);
+          }
+        }
+        return null;
+      }
+
+      function stopAllAudio() {
+        activeDrumNodes.forEach(node => {
+          try { node.stop(); } catch (e) {}
+        });
+        activeDrumNodes.clear();
+        if (activePadSession) {
+          activePadSession.stop();
+          activePadSession = null;
+        }
+        if (previewSession) {
+          previewSession.stop();
+          previewSession = null;
+        }
+        renderPads();
+      }
+
+      function getBank() {
+        return appState.banks[appState.activeBank];
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(el._timer);
+        el._timer = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      function renderHeaderAndSidebars() {
+        const isDrums = appState.currentPage === 'drums';
+        document.getElementById('pageTitle').textContent = isDrums ? 'IEQ DRUMS' : 'IEQ PADS';
+        document.getElementById('pageSwitchIcon').innerHTML = isDrums
+          ? '<polyline points="9 18 15 12 9 6"></polyline>'
+          : '<polyline points="15 18 9 12 15 6"></polyline>';
+
+        document.querySelectorAll('.bank-btn').forEach(btn => {
+          const b = Number(btn.dataset.bank);
+          btn.classList.toggle('active', b === appState.activeBank);
+        });
+        document.getElementById('bankLabel').textContent = 'BANCO ' + appState.activeBank;
+
+        const bank = getBank();
+        const vol = isDrums ? bank.drumsVolume : bank.padsVolume;
+        document.getElementById('volumePct').textContent = vol + '%';
+        document.getElementById('volumeFill').style.height = vol + '%';
+        document.getElementById('volumeTrack').setAttribute('aria-valuenow', vol);
+        document.getElementById('volumePageLabel').textContent = isDrums ? 'VOL DRUMS' : 'VOL PADS';
+        syncVolumes();
+      }
+
+      function renderPads() {
+        const grid = document.getElementById('padsGrid');
+        const isDrums = appState.currentPage === 'drums';
+        grid.className = 'pads-grid ' + (isDrums ? 'drums-grid' : 'melodic-grid');
+
+        const bank = getBank();
+        const pads = isDrums ? bank.drums : bank.pads;
+        grid.innerHTML = '';
+
+        pads.forEach((pad, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'pad-btn';
+          const isSustained = activePadSession && activePadSession.page === appState.currentPage && activePadSession.padIndex === idx;
+          if (isSustained) btn.classList.add('sustained');
+
+          const labelSpan = document.createElement('span');
+          labelSpan.className = 'pad-label';
+          labelSpan.textContent = pad.label;
+
+          const subSpan = document.createElement('span');
+          subSpan.className = 'pad-sub';
+          subSpan.textContent = isSustained ? 'TOCANDO' : (pad.mode === 'sustain' ? 'PAD' : '');
+
+          btn.appendChild(labelSpan);
+          btn.appendChild(subSpan);
+
+          btn.addEventListener('pointerdown', async (e) => {
+            e.preventDefault();
+            ensureAudio();
+            if (pad.mode === 'sustain') {
+              const samePad = activePadSession && activePadSession.page === appState.currentPage && activePadSession.padIndex === idx;
+              if (activePadSession) {
+                activePadSession.stop();
+                activePadSession = null;
+              }
+              if (!samePad) {
+                const targetGain = isDrums ? drumsMasterGain : padsMasterGain;
+                const session = await playSoundById(pad.soundId, targetGain, true);
+                if (session) {
+                  activePadSession = { ...session, page: appState.currentPage, padIndex: idx };
+                }
+              }
+              renderPads();
+            } else {
+              btn.classList.add('hit');
+              setTimeout(() => btn.classList.remove('hit'), 130);
+              const targetGain = isDrums ? drumsMasterGain : padsMasterGain;
+              playSoundById(pad.soundId, targetGain, false);
+            }
+          });
+
+          grid.appendChild(btn);
+        });
+      }
+
+      let menuPage = 'drums';
+
+      function getUsedSoundIds(page) {
+        const bank = getBank();
+        const pads = page === 'drums' ? bank.drums : bank.pads;
+        return new Set(pads.map(p => p.soundId));
+      }
+
+      function renderMenuModal() {
+        document.getElementById('menuTabDrums').classList.toggle('active', menuPage === 'drums');
+        document.getElementById('menuTabPads').classList.toggle('active', menuPage === 'pads');
+        document.getElementById('menuModalTitle').textContent =
+          'Menu de Pastas — ' + (menuPage === 'drums' ? 'DRUMS' : 'PADS') + ' (Banco ' + appState.activeBank + ')';
+
+        const usedIds = getUsedSoundIds(menuPage);
+        const apkFolders = menuPage === 'drums' ? apkMidiaDrums : apkMidiaPads;
+        const folders = [...apkFolders, ...(menuPage === 'drums' ? DRUM_FOLDERS : PAD_FOLDERS)];
+        const container = document.getElementById('builtinFoldersList');
+        container.innerHTML = '';
+
+        folders.forEach(folder => {
+          const usedCount = folder.sounds.filter(s => usedIds.has(s.id)).length;
+          const card = document.createElement('div');
+          card.className = 'folder-card';
+
+          const top = document.createElement('div');
+          top.className = 'folder-top';
+
+          const title = document.createElement('div');
+          title.className = 'folder-name';
+          title.textContent = '📂 ' + folder.name;
+          if (usedCount > 0) {
+            const badge = document.createElement('span');
+            badge.className = 'badge-in-use';
+            badge.textContent = usedCount === folder.sounds.length ? 'EM USO (KIT COMPLETO)' : `EM USO (${usedCount})`;
+            title.appendChild(badge);
+          }
+
+          const applyBtn = document.createElement('button');
+          applyBtn.className = 'btn btn-outline-cyan';
+          applyBtn.textContent = 'Aplicar Pasta no Banco ' + appState.activeBank;
+          applyBtn.onclick = () => {
+            const bank = getBank();
+            if (menuPage === 'drums') {
+              bank.drums = folder.sounds.map(s => ({ label: s.label, soundId: s.id, mode: 'oneshot' }));
+            } else {
+              bank.pads = folder.sounds.map((s, i) => ({ label: NOTE_NAMES[i], soundId: s.id, mode: 'sustain' }));
+            }
+            saveState();
+            renderPads();
+            renderMenuModal();
+            showToast(folder.name + ' aplicada ao Banco ' + appState.activeBank + '!');
+          };
+
+          top.appendChild(title);
+          top.appendChild(applyBtn);
+          card.appendChild(top);
+
+          const chips = document.createElement('div');
+          chips.className = 'sound-chips';
+          folder.sounds.forEach(s => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'sound-chip' + (usedIds.has(s.id) ? ' used' : '');
+            chip.textContent = (usedIds.has(s.id) ? '● ' : '▶ ') + s.label;
+            chip.onclick = () => {
+              ensureAudio();
+              if (previewSession) { previewSession.stop(); previewSession = null; }
+              const gain = menuPage === 'drums' ? drumsMasterGain : padsMasterGain;
+              playSoundById(s.id, gain, menuPage === 'pads').then(sess => {
+                if (sess) {
+                  previewSession = sess;
+                  setTimeout(() => {
+                    if (previewSession === sess) { sess.stop(); previewSession = null; }
+                  }, 1800);
+                }
+              });
+            };
+            chips.appendChild(chip);
+          });
+          card.appendChild(chips);
+          container.appendChild(card);
+        });
+
+        const phoneList = document.getElementById('phoneFilesList');
+        phoneList.innerHTML = '';
+        if (userAudioFiles.length === 0) {
+          const empty = document.createElement('span');
+          empty.style.cssText = 'font-size:12px;color:var(--text-muted);';
+          empty.textContent = 'Nenhum áudio importado do celular ainda. Selecione uma pasta ou arquivos acima.';
+          phoneList.appendChild(empty);
+        } else {
+          userAudioFiles.forEach(file => {
+            const isUsed = usedIds.has(file.id);
+            const chip = document.createElement('div');
+            chip.className = 'sound-chip' + (isUsed ? ' used' : '');
+            chip.innerHTML = `<span>${isUsed ? '● ' : '🎵 '}${file.folder}/${file.name}</span>`;
+            chip.onclick = () => {
+              ensureAudio();
+              playSoundById(file.id, menuPage === 'drums' ? drumsMasterGain : padsMasterGain, false);
+            };
+            const delBtn = document.createElement('button');
+            delBtn.textContent = '×';
+            delBtn.style.cssText = 'background:none;border:none;color:#ef4444;font-weight:900;cursor:pointer;margin-left:4px;';
+            delBtn.onclick = (e) => {
+              e.stopPropagation();
+              deleteUserAudio(file.id);
+              renderMenuModal();
+            };
+            chip.appendChild(delBtn);
+            phoneList.appendChild(chip);
+          });
+        }
+      }
+
+      async function handlePhoneFiles(fileList) {
+        const files = Array.from(fileList || []).filter(f => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|m4a|aac)$/i.test(f.name));
+        if (files.length === 0) {
+          showToast('Nenhum arquivo de áudio válido encontrado.');
+          return;
+        }
+        for (const f of files) {
+          const arr = await f.arrayBuffer();
+          const rel = f.webkitRelativePath || '';
+          const folderName = rel.includes('/') ? rel.split('/')[0] : 'Celular';
+          const rec = {
+            id: 'user_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
+            name: f.name.replace(/\.[^.]+$/, ''),
+            folder: folderName,
+            arrayBuffer: arr,
+            audioBuffer: null
+          };
+          userAudioFiles.push(rec);
+          persistUserAudio(rec);
+        }
+        renderMenuModal();
+        showToast(files.length + ' áudio(s) salvos offline!');
+      }
+
+      let editingPadIndex = 0;
+
+      function populateSoundSelect(selectedSoundId) {
+        const select = document.getElementById('editSoundSelect');
+        select.innerHTML = '';
+
+        const apkFolders = appState.currentPage === 'drums' ? apkMidiaDrums : apkMidiaPads;
+        const folders = [...apkFolders, ...(appState.currentPage === 'drums' ? DRUM_FOLDERS : PAD_FOLDERS)];
+        folders.forEach(folder => {
+          const grp = document.createElement('optgroup');
+          grp.label = folder.name;
+          folder.sounds.forEach(s => {
+            const opt = document.createElement('option');
+            opt.value = s.id;
+            opt.textContent = s.label;
+            grp.appendChild(opt);
+          });
+          select.appendChild(grp);
+        });
+
+        if (userAudioFiles.length > 0) {
+          const grp = document.createElement('optgroup');
+          grp.label = '📁 Áudios do Celular';
+          userAudioFiles.forEach(u => {
+            const opt = document.createElement('option');
+            opt.value = u.id;
+            opt.textContent = u.folder + ' / ' + u.name;
+            grp.appendChild(opt);
+          });
+          select.appendChild(grp);
+        }
+
+        select.value = selectedSoundId;
+      }
+
+      function renderEditModal() {
+        const bank = getBank();
+        const isDrums = appState.currentPage === 'drums';
+        const pads = isDrums ? bank.drums : bank.pads;
+        if (editingPadIndex >= pads.length) editingPadIndex = 0;
+
+        document.getElementById('editModalTitle').textContent =
+          'Editar ' + (isDrums ? 'IEQ DRUMS' : 'IEQ PADS') + ' — Banco ' + appState.activeBank;
+        document.getElementById('editContextLabel').textContent =
+          'Selecione o Pad (' + (isDrums ? '8 Pads' : '12 Notas') + ')';
+        document.getElementById('saveSingleBankText').textContent = 'Banco ' + appState.activeBank;
+        document.getElementById('targetBankSelect').value = String(appState.activeBank);
+
+        const selector = document.getElementById('editPadSelector');
+        selector.innerHTML = '';
+        pads.forEach((p, idx) => {
+          const pill = document.createElement('button');
+          pill.type = 'button';
+          pill.className = 'pad-pill' + (idx === editingPadIndex ? ' active' : '');
+          pill.textContent = (idx + 1) + '. ' + p.label;
+          pill.onclick = () => {
+            editingPadIndex = idx;
+            renderEditModal();
+          };
+          selector.appendChild(pill);
+        });
+
+        const currentPad = pads[editingPadIndex];
+        document.getElementById('editPadName').value = currentPad.label;
+        document.getElementById('editPadMode').value = currentPad.mode;
+        populateSoundSelect(currentPad.soundId);
+      }
+
+      document.getElementById('pageSwitchBtn').addEventListener('click', () => {
+        appState.currentPage = appState.currentPage === 'drums' ? 'pads' : 'drums';
+        saveState();
+        renderHeaderAndSidebars();
+        renderPads();
+      });
+
+      document.getElementById('stopAllBtn').addEventListener('click', () => {
+        const btn = document.getElementById('stopAllBtn');
+        btn.classList.add('flash');
+        setTimeout(() => btn.classList.remove('flash'), 180);
+        stopAllAudio();
+        showToast('STOP GERAL — Todos os sons parados');
+      });
+
+      document.querySelectorAll('.bank-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const nextBank = Number(btn.dataset.bank);
+          if (nextBank !== appState.activeBank) {
+            stopAllAudio();
+            appState.activeBank = nextBank;
+            saveState();
+            renderHeaderAndSidebars();
+            renderPads();
+            showToast('Banco ' + nextBank + ' ativado');
+          }
+        });
+      });
+
+      const volumeTrack = document.getElementById('volumeTrack');
+      let draggingVol = false;
+
+      function updateVolumeFromPointer(clientY) {
+        const rect = volumeTrack.getBoundingClientRect();
+        const ratio = 1 - (clientY - rect.top) / rect.height;
+        const pct = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+        const bank = getBank();
+        if (appState.currentPage === 'drums') {
+          bank.drumsVolume = pct;
+        } else {
+          bank.padsVolume = pct;
+        }
+        renderHeaderAndSidebars();
+      }
+
+      volumeTrack.addEventListener('pointerdown', (e) => {
+        draggingVol = true;
+        volumeTrack.setPointerCapture(e.pointerId);
+        updateVolumeFromPointer(e.clientY);
+      });
+      volumeTrack.addEventListener('pointermove', (e) => {
+        if (draggingVol) updateVolumeFromPointer(e.clientY);
+      });
+      volumeTrack.addEventListener('pointerup', () => {
+        if (draggingVol) {
+          draggingVol = false;
+          saveState();
+        }
+      });
+
+      document.getElementById('openMenuBtn').addEventListener('click', () => {
+        menuPage = appState.currentPage;
+        renderMenuModal();
+        document.getElementById('menuModal').classList.add('open');
+      });
+      document.getElementById('closeMenuBtn').addEventListener('click', () => {
+        document.getElementById('menuModal').classList.remove('open');
+      });
+      document.getElementById('menuTabDrums').addEventListener('click', () => {
+        menuPage = 'drums';
+        renderMenuModal();
+      });
+      document.getElementById('menuTabPads').addEventListener('click', () => {
+        menuPage = 'pads';
+        renderMenuModal();
+      });
+      document.getElementById('phoneFolderInput').addEventListener('change', (e) => handlePhoneFiles(e.target.files));
+      document.getElementById('phoneFilesInput').addEventListener('change', (e) => handlePhoneFiles(e.target.files));
+
+      document.getElementById('openEditBtn').addEventListener('click', () => {
+        editingPadIndex = 0;
+        renderEditModal();
+        document.getElementById('editModal').classList.add('open');
+      });
+      document.getElementById('closeEditBtn').addEventListener('click', () => {
+        if (previewSession) { previewSession.stop(); previewSession = null; }
+        document.getElementById('editModal').classList.remove('open');
+      });
+
+      document.getElementById('previewPlayBtn').addEventListener('click', async () => {
+        ensureAudio();
+        if (previewSession) { previewSession.stop(); previewSession = null; }
+        const soundId = document.getElementById('editSoundSelect').value;
+        const isSustain = document.getElementById('editPadMode').value === 'sustain';
+        const gain = appState.currentPage === 'drums' ? drumsMasterGain : padsMasterGain;
+        const sess = await playSoundById(soundId, gain, isSustain);
+        if (sess) previewSession = sess;
+      });
+
+      document.getElementById('previewStopBtn').addEventListener('click', () => {
+        if (previewSession) { previewSession.stop(); previewSession = null; }
+      });
+
+      document.getElementById('saveSingleBtn').addEventListener('click', () => {
+        const bank = getBank();
+        const pads = appState.currentPage === 'drums' ? bank.drums : bank.pads;
+        const name = document.getElementById('editPadName').value.trim() || pads[editingPadIndex].label;
+        const soundId = document.getElementById('editSoundSelect').value;
+        const mode = document.getElementById('editPadMode').value;
+
+        pads[editingPadIndex] = { label: name.toUpperCase(), soundId, mode };
+        saveState();
+        renderPads();
+        renderEditModal();
+        showToast('Pad "' + name.toUpperCase() + '" salvo no Banco ' + appState.activeBank + '!');
+      });
+
+      document.getElementById('saveCollectiveBtn').addEventListener('click', () => {
+        const targetBankId = Number(document.getElementById('targetBankSelect').value);
+        const currentBank = getBank();
+        const pads = appState.currentPage === 'drums' ? currentBank.drums : currentBank.pads;
+        const name = document.getElementById('editPadName').value.trim() || pads[editingPadIndex].label;
+        const soundId = document.getElementById('editSoundSelect').value;
+        const mode = document.getElementById('editPadMode').value;
+
+        pads[editingPadIndex] = { label: name.toUpperCase(), soundId, mode };
+
+        const cloned = JSON.parse(JSON.stringify(currentBank));
+        cloned.id = targetBankId;
+        cloned.name = 'Banco ' + targetBankId;
+        appState.banks[targetBankId] = cloned;
+        appState.activeBank = targetBankId;
+
+        saveState();
+        renderHeaderAndSidebars();
+        renderPads();
+        renderEditModal();
+        showToast('Configuração coletiva salva no Banco ' + targetBankId + '!');
+      });
+
+      ['menuModal', 'editModal'].forEach(id => {
+        document.getElementById(id).addEventListener('click', (e) => {
+          if (e.target.id === id) {
+            if (previewSession) { previewSession.stop(); previewSession = null; }
+            e.target.classList.remove('open');
+          }
+        });
+      });
+
+      loadApkMidiaCatalog();
+      loadState();
+      initIDB().then(() => {
+        renderHeaderAndSidebars();
+        renderPads();
+      });
+    })();
+  </script>
+</body>
+</html>
