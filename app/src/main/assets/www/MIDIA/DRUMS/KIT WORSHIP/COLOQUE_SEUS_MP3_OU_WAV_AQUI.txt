@@ -1,1 +1,0 @@
-Coloque seus arquivos .mp3 ou .wav aqui dentro. O app vai ler esta pasta automaticamente ao gerar o APK!
